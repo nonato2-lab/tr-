@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Correção de Fator de Potência</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; color: #333; max-width: 600px; margin: 20px auto; padding: 20px; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h2 { color: #0056b3; text-align: center; }
+        label { display: block; margin-top: 15px; font-weight: bold; font-size: 0.9em; }
+        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; margin-top: 25px; background-color: #0056b3; color: white; border: none; border-radius: 5px; font-size: 1.1em; cursor: pointer; transition: background 0.3s; }
+        button:hover { background-color: #003d82; }
+        .result { margin-top: 20px; padding: 15px; background-color: #e8f4fd; border-left: 4px solid #0056b3; border-radius: 4px; display: none; }
+        .result h3 { margin-top: 0; color: #0056b3; }
+        .cta { margin-top: 20px; text-align: center; font-size: 0.9em; color: #555; }
+        .cta a { color: #0056b3; font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>⚡ Simulador de Correção de FP</h2>
+    <p style="text-align: center; font-size: 0.9em; color: #666;">Baseado na fórmula: Qc = P × (tan(arccos(FP₁)) - tan(arccos(FP₂)))</p>
+
+    <label for="potenciaAtiva">Potência Ativa (P) em kW:</label>
+    <input type="number" id="potenciaAtiva" placeholder="Ex: 150" step="0.1">
+
+    <label for="fpAtual">Fator de Potência Atual (FP₁):</label>
+    <input type="number" id="fpAtual" placeholder="Ex: 0.75" step="0.01" min="0.1" max="1.0">
+
+    <label for="fpDesejado">Fator de Potência Desejado (FP₂):</label>
+    <input type="number" id="fpDesejado" value="0.92" step="0.01" min="0.1" max="1.0">
+
+    <button onclick="calcularQC()">Calcular Banco de Capacitores</button>
+
+    <div id="resultado" class="result">
+        <h3>Resultado da Simulação:</h3>
+        <p><strong>Potência Reativa Necessária (Qc):</strong> <span id="qcValor" style="font-size: 1.2em; font-weight: bold;">0</span> kVAr</p>
+        <p><strong>Redução de kVAr na rede:</strong> <span id="reducaoValor">0</span> kVAr</p>
+        <hr style="border: 0; border-top: 1px solid #ccc; margin: 15px 0;">
+        <p style="font-size: 0.9em;"><em>⚠️ Nota: Este é um cálculo teórico simplificado. Para dimensionamento real, harmonização e projeto com ART, é necessária uma medição detalhada das cargas não lineares.</em></p>
+    </div>
+
+    <div class="cta">
+        Precisa do laudo técnico ou projeto de adequação com ART?<br>
+        <a href="https://wa.me/55SEUNUMEROAQUI?text=Olá, fiz a simulação e preciso de um orçamento para correção de FP." target="_blank">Fale com o Engenheiro no WhatsApp ➔</a>
+    </div>
+</div>
+
+<script>
+    function calcularQC() {
+        const P = parseFloat(document.getElementById('potenciaAtiva').value);
+        const fp1 = parseFloat(document.getElementById('fpAtual').value);
+        const fp2 = parseFloat(document.getElementById('fpDesejado').value);
+
+        if (isNaN(P) || isNaN(fp1) || isNaN(fp2)) {
+            alert("Por favor, preencha todos os campos com valores numéricos válidos.");
+            return;
+        }
+
+        if (fp1 >= fp2) {
+            alert("O Fator de Potência atual já é maior ou igual ao desejado. Nenhuma correção é necessária.");
+            return;
+        }
+
+        // Cálculo: Qc = P * (tan(arccos(FP1)) - tan(arccos(FP2)))
+        // Math.acos retorna em radianos, que é o esperado para Math.tan em JS
+        const angulo1 = Math.acos(fp1);
+        const angulo2 = Math.acos(fp2);
+        
+        const tan1 = Math.tan(angulo1);
+        const tan2 = Math.tan(angulo2);
+        
+        const Qc = P * (tan1 - tan2);
+
+        // Atualiza a interface
+        document.getElementById('qcValor').textContent = Qc.toFixed(2);
+        
+        // Cálculo da redução de kVA (opcional, para demonstrar valor)
+        const kVA_inicial = P / fp1;
+        const kVA_final = P / fp2;
+        const reducao_kVA = kVA_inicial - kVA_final;
+        document.getElementById('reducaoValor').textContent = reducao_kVA.toFixed(2);
+
+        document.getElementById('resultado').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
